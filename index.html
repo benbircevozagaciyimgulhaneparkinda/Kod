@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Giriş Sistemi</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #1a1a1a; color: white; }
+        .box { background: #333; padding: 20px; border-radius: 10px; text-align: center; }
+        input { padding: 10px; width: 200px; border-radius: 5px; border: none; margin-bottom: 10px; }
+        button { padding: 10px 20px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Sistem Girişi</h2>
+    <input type="password" id="keyInput" placeholder="Anahtarı Girin">
+    <br>
+    <button onclick="sistemiCalistir()">Giriş Yap</button>
+    <p id="mesaj"></p>
+</div>
+
+<script>
+// --- AYARLAR ---
+const UYE_ANAHTAR = "W4YWEKNMEAWK";
+const ADMIN_ANAHTAR = "W4YWEKNMEAWK12";
+
+// 1. Otomatik 6 Haneli Şifre Üretici (Tarihe Bağlı)
+function gunlukOtomatikSifre() {
+    const d = new Date();
+    // Gün, Ay ve Yılı birleştirerek sabit bir sayı elde ediyoruz
+    const tohum = d.getDate() * 1000000 + (d.getMonth() + 1) * 10000 + d.getFullYear();
+    
+    // Basit ama her gün değişen bir matematik (Mod 1000000 yaparak 6 hane alıyoruz)
+    let sifre = (tohum * 1103515245 + 12345) % 1000000;
+    return Math.abs(sifre).toString().padStart(6, '0');
+}
+
+function sistemiCalistir() {
+    const input = document.getElementById("keyInput").value;
+    const mesajBox = document.getElementById("mesaj");
+    const bugun = new Date().toLocaleDateString(); // "27.03.2026" gibi
+
+    // DURUM 1: Üye Anahtarı ile Şifreyi Görme
+    if (input === UYE_ANAHTAR) {
+        // Eğer admin bugün bir şifre belirlediyse onu göster, yoksa otomatiği göster
+        const manuelSifre = localStorage.getItem("manuelSifre");
+        const kayitTarihi = localStorage.getItem("kayitTarihi");
+
+        if (kayitTarihi === bugun && manuelSifre) {
+            mesajBox.innerHTML = "Bugünün Şifresi (Admin Belirledi): <br><b>" + manuelSifre + "</b>";
+        } else {
+            mesajBox.innerHTML = "Bugünün Otomatik Şifresi: <br><b>" + gunlukOtomatikSifre() + "</b>";
+        }
+    } 
+    
+    // DURUM 2: Admin Anahtarı ile Şifreyi Değiştirme
+    else if (input === ADMIN_ANAHTAR) {
+        let yeni = prompt("Admin Girişi! Bugün için yeni bir 6 haneli şifre belirleyin (Boş bırakırsanız otomatiğe döner):");
+        if (yeni !== null) {
+            localStorage.setItem("manuelSifre", yeni);
+            localStorage.setItem("kayitTarihi", bugun);
+            alert("Şifre başarıyla güncellendi! Artık üye koduyla bu şifre görünecek.");
+        }
+    } 
+    
+    // DURUM 3: Hatalı Kod
+    else {
+        alert("Hatalı anahtar girdiniz!");
+    }
+}
+</script>
+
+</body>
+</html>
